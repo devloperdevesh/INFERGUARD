@@ -1,164 +1,254 @@
-INFERGUARD
-Make AI Inference Recoverable.
 
-The reliability infrastructure for distributed AI inference.
+# INFERGUARD
 
-INFERGUARD is building an open-source recovery infrastructure layer designed to preserve, validate, and restore long-running AI inference workloads across GPU worker failures.
+### Don't Restart Expensive AI Computation. Recover It.
 
-As AI workloads become increasingly compute-intensive and distributed, infrastructure failures can result in expensive lost computation, interrupted sessions, and costly recovery operations.
+**The Recovery Infrastructure for Distributed AI Inference.**
 
-INFERGUARD aims to make AI inference more resilient through checkpoint coordination, state validation, and intelligent recovery orchestration.
+INFERGUARD is building an infrastructure layer to make long-running AI inference workloads recoverable across GPU failures through checkpoint coordination, execution-state validation, and intelligent recovery orchestration.
 
-The Problem
+As AI systems scale across distributed GPU environments, infrastructure failures can interrupt expensive inference workloads and result in lost computation.
 
-Modern AI inference infrastructure faces a growing reliability challenge.
+INFERGUARD aims to change that.
 
-When GPU workers fail during long-running inference workloads:
+Our mission is to make AI inference **recoverable, verifiable, and resilient by design.**
 
-Expensive computation can be lost.
-Inference sessions can become interrupted.
-Recovery may require restarting workloads.
-Distributed execution state can become inconsistent.
-Infrastructure operators face additional compute costs and operational complexity.
+---
 
-Existing inference systems provide important serving, scheduling, and fault-tolerance capabilities, but recovery across different execution environments remains a challenging engineering problem.
+## The Problem
 
-Our Vision
+AI inference infrastructure is becoming increasingly distributed and compute-intensive.
 
-Infrastructure failures should not mean starting expensive AI computation from scratch.
+Yet GPU worker failures can lead to:
 
-INFERGUARD aims to make distributed AI inference recoverable through a dedicated infrastructure layer for checkpointing, validation, and recovery.
+- Interrupted inference workloads.
+- Expensive computation being lost.
+- Repeated execution and unnecessary GPU spending.
+- Complex recovery across distributed workers.
+- Inconsistent execution state after failures.
 
-What We're Building
-1. Failure Detection
+Existing infrastructure solves important parts of inference serving, scheduling, caching, and workflow execution.
 
-Monitor inference workers and identify infrastructure failures through health signals and runtime events.
+However, reliably preserving and restoring inference execution state across compatible GPU environments remains a challenging engineering problem.
 
-2. Checkpoint Management
+## Our Approach
 
-Coordinate checkpoint metadata, state integrity, and compatibility validation for supported inference workloads.
+INFERGUARD is developing a dedicated recovery infrastructure layer focused on the lifecycle of inference execution state.
 
-3. Recovery Orchestration
+| Core Capability | What It Does |
+|---|---|
+| Failure Intelligence | Detects and classifies infrastructure failures |
+| Checkpoint Coordination | Manages recoverable inference-state checkpoints |
+| State Integrity | Validates checkpoint integrity and compatibility |
+| Recovery Orchestration | Coordinates restoration across compatible workers |
+| Recovery Observability | Measures recovery latency and lost computation |
 
-Coordinate recovery operations and identify compatible GPU workers for restoration.
+## What Makes INFERGUARD Different?
 
-4. State Validation
+We are not building another LLM gateway, API router, or generic agent orchestration platform.
 
-Validate restored execution state and identify inconsistencies before resuming workloads.
+Our focus is the recoverability of expensive AI inference computation.
 
-5. Inference Observability
+| Infrastructure Category | Primary Responsibility |
+|---|---|
+| LLM Gateways | Request routing and provider management |
+| Inference Engines | Efficient model execution |
+| Workflow Engines | Durable application-level execution |
+| KV-Cache Systems | Cache storage, transfer, and reuse |
+| INFERGUARD | Verified recovery of inference execution state |
 
-Measure recovery latency, checkpoint overhead, lost computation, and restoration outcomes.
+Our differentiation hypothesis is to make recovery more portable, verifiable, and measurable across supported inference environments.
 
-Initial Technical Focus
+## Initial Product: INFERGUARD Runtime
 
-Our initial engineering focus is vLLM-based inference workloads.
+Our initial engineering focus is a vLLM-compatible recovery prototype.
 
-Areas of investigation include:
+### 01. Failure Detection
+Monitor GPU workers, detect failures, and generate structured infrastructure events.
 
-KV-cache management and checkpointing.
-Inference execution state.
-Worker failure detection.
-Checkpoint integrity.
-Recovery coordination.
-Compatible worker restoration.
-Reproducible recovery benchmarks.
-Architecture
-text
-         AI APPLICATION
-                |
-                v
-        INFERGUARD RUNTIME
-                |
-       +--------+--------+
-       |        |        |
-       v        v        v
-    DETECT   CHECKPOINT  VALIDATE
-       |        |        |
-       +--------+--------+
-                |
-                v
-       RECOVERY ORCHESTRATOR
-                |
-                v
-       COMPATIBLE GPU WORKER
-                |
-                v
-       RESTORED INFERENCE
+### 02. Checkpoint Management
+Coordinate checkpoint metadata, state integrity, and recovery compatibility.
 
+### 03. Recovery Orchestration
+Identify compatible recovery targets and coordinate restoration operations.
 
-Conceptual architecture. Individual capabilities are being implemented and validated incrementally.
+### 04. State Validation
+Validate restored execution state before attempting to resume workloads.
 
-Technology Direction
-Layer	Technology
-Core runtime	Python
-Systems integration	Go / C++
-GPU computing	CUDA
-Inference integration	vLLM
-Distributed communication	NCCL
-Metadata storage	PostgreSQL
-Observability	OpenTelemetry
-Testing	pytest
+### 05. Recovery Observability
+Track recovery latency, checkpoint overhead, GPU memory consumption, and lost computation.
 
-Technology choices may evolve as the architecture develops.
+## Architecture
 
-Project Status
+```text
+             AI APPLICATION
+                    |
+                    v
+          INFERGUARD RUNTIME
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       FAILURE   CHECKPOINT  STATE
+       DETECTION  MANAGER    VALIDATION
+          |         |         |
+          +---------+---------+
+                    |
+                    v
+          RECOVERY ORCHESTRATOR
+                    |
+                    v
+           COMPATIBLE GPU WORKER
+                    |
+                    v
+          VERIFIED RESTORATION
+                    |
+                    v
+             AI INFERENCE
+```
 
-Early-stage development / Research prototype
+*Conceptual architecture. Capabilities are implemented and validated incrementally.*
 
-Current development priorities:
+## Technical Foundation
 
-Worker health monitoring
-Failure event detection
-Checkpoint metadata management
-Checkpoint integrity validation
-Recovery state machine
-vLLM integration
-Controlled worker failure testing
-Recovery benchmarks
-GPU checkpoint restoration
+| Layer | Technology |
+|---|---|
+| Core Runtime | Python |
+| Systems Engineering | Go / C++ |
+| GPU Computing | CUDA |
+| Initial Integration | vLLM |
+| Distributed Communication | NCCL |
+| Metadata Storage | PostgreSQL |
+| Observability | OpenTelemetry |
+| Testing | pytest |
+| Deployment | Docker / Kubernetes |
 
-Only tested capabilities will be marked as implemented.
+Technology choices may evolve as the project develops.
 
-Research & Engineering Principles
+## Competitive Landscape
 
-INFERGUARD is being developed around five principles:
+We recognize the existing ecosystem and aim to build complementary infrastructure rather than duplicate existing platforms.
 
-Correctness first — restored state must be validated.
-Reproducibility — performance claims must be benchmarked.
-Compatibility — recovery must respect model, runtime, and hardware constraints.
-Transparency — limitations and implementation status must be documented.
-Open infrastructure — build reusable components for the AI engineering ecosystem.
-Who Is This For?
-AI inference infrastructure providers.
-GPU cloud platforms.
-LLM serving teams.
-AI research organizations.
-Companies operating distributed GPU clusters.
-Long-Term Vision
+| Project | Existing Focus | INFERGUARD Research Direction |
+|---|---|---|
+| vLLM | High-performance LLM serving | Recovery beyond existing engine capabilities |
+| NVIDIA Dynamo | Distributed inference infrastructure | Independently validated recovery workflows |
+| LMCache | KV-cache management | Recovery-oriented state integrity |
+| Mooncake | Distributed KV-cache infrastructure | Failure-aware restoration |
+| Temporal | Durable application workflows | Inference-level execution recovery |
 
-We envision a future where AI inference infrastructure can detect failures, preserve recoverable computation, and restore workloads across compatible GPU environments with minimal interruption.
+Our goal is to identify and solve measurable gaps that existing solutions do not adequately address.
 
-INFERGUARD aims to become a foundational reliability layer for distributed AI compute.
+## Initial Market
 
-Contributing
+We are initially exploring infrastructure problems faced by:
 
-INFERGUARD is an open-source engineering project under active development.
+- AI inference providers.
+- GPU cloud platforms.
+- LLM serving companies.
+- AI research laboratories.
+- Enterprise AI infrastructure teams.
 
-Contributions, technical discussions, architecture feedback, and research collaboration are welcome.
+### Potential Value
 
-Please check the project roadmap and open issues before contributing.
+| Customer Problem | Potential Outcome |
+|---|---|
+| GPU worker failures | Reduced lost computation |
+| Interrupted inference | More resilient execution |
+| Recovery complexity | Simplified recovery workflows |
+| Repeated computation | Lower avoidable compute expenditure |
+| Unverified restoration | Better execution-state confidence |
 
-Disclaimer
+These are target outcomes, not yet validated customer results.
+
+## Engineering Roadmap
+
+| Phase | Milestone |
+|---|---|
+| 01 | Worker health monitoring |
+| 02 | Failure detection and classification |
+| 03 | Checkpoint metadata management |
+| 04 | Checkpoint integrity validation |
+| 05 | Recovery state machine |
+| 06 | vLLM integration |
+| 07 | Supported state restoration |
+| 08 | Controlled GPU failure experiments |
+| 09 | Reproducible performance benchmarks |
+| 10 | Multi-worker recovery research |
+
+## What We Measure
+
+We believe infrastructure performance should be demonstrated through reproducible engineering evidence.
+
+| Metric | Measurement Objective |
+|---|---|
+| Recovery Latency | Time required to restore execution |
+| Checkpoint Overhead | Cost of preserving execution state |
+| Lost Computation | Work requiring recomputation |
+| Restoration Correctness | Validity of restored state |
+| GPU Memory Overhead | Additional memory consumption |
+| Recovery Success Rate | Successful recovery across tested failures |
+
+No performance guarantees or benchmark claims will be published without reproducible validation.
+
+## Long-Term Vision
+
+We believe reliable recovery should become a fundamental capability of AI infrastructure.
+
+As AI inference expands across larger GPU clusters and increasingly complex workloads, the infrastructure behind these systems must evolve beyond request retries and basic worker restarts.
+
+INFERGUARD aims to become a foundational recovery layer for distributed AI computation.
+
+**Our vision: Make expensive AI computation recoverable by design.**
+
+## Project Status
+
+**Early-stage research and development.**
+
+Current implementation priorities:
+
+- [ ] Worker health monitoring
+- [ ] Failure event detection
+- [ ] Checkpoint metadata management
+- [ ] Checkpoint integrity validation
+- [ ] Recovery orchestration
+- [ ] vLLM integration
+- [ ] Controlled failure testing
+- [ ] Reproducible benchmarks
+- [ ] Supported inference-state restoration
+
+Only implemented and tested capabilities will be marked as available.
+
+## Open Source & Collaboration
+
+INFERGUARD is an open-source engineering project exploring the future of reliable AI inference infrastructure.
+
+We welcome contributions from engineers and researchers working in:
+
+- Distributed systems.
+- AI infrastructure.
+- GPU computing.
+- Inference optimization.
+- Systems reliability.
+
+Technical discussions, contributions, and research collaboration are welcome.
+
+## Disclaimer
 
 INFERGUARD is an early-stage research and development project.
 
-GPU state restoration, cross-worker recovery, performance improvements, and production reliability are research and engineering objectives, not established production guarantees.
+Cross-worker GPU state restoration, production-grade reliability, and performance improvements are engineering objectives rather than established production capabilities.
 
-Performance claims will be published only after reproducible validation.
+Compatibility, recovery correctness, and performance must be validated for each supported inference environment.
 
-INFERGUARD
+---
 
-Make AI Inference Recoverable.
+<div align="center">
 
-Building toward more resilient AI infrastructure.
+# INFERGUARD
+
+### Don't Restart Expensive AI Computation. Recover It.
+
+**Building the Recovery Infrastructure for Distributed AI.**
+
+</div>
